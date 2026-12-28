@@ -435,4 +435,3 @@
 ### Rehearsal 5: *"If I'm an MSME owner, I just want to know how much the buyer owes me. Why won't ProofLedger tell me a final balance?"*
 > **Spoken answer:**
 > "Because on disputed, incomplete evidence, a single payable number is a guess disguised as accounting truth. In Synthetic Case 2, the invoice isn't a valid GST tax invoice, Lot B's count is pending, the handwritten 1,780 is unsigned, the two UTRs have no bank confirmation, and the ₹12,000 hold is explicitly provisional. Subtracting unverified claims manufactures a wrong liability. ProofLedger gives the MSME the exact, source-cited proof checklist needed to close those gaps first—before posting a final number to Tally or Zoho Books."
-

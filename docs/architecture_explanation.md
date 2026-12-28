@@ -291,4 +291,3 @@ Let $N$ = normalized documents in a single stateless request, $R$ = linkable ref
 | PostgreSQL `ReviewDecisionRepository`, OAuth/JWT `get_reviewer_context()`, encrypted PDF object storage | **Proposed Future Work** | Extension points (`Protocol` & FastAPI dependency) defined; **not yet implemented** |
 | Append-only `REVOKE`/`SUPERSEDE` review events & human-audited extraction field overrides | **Proposed Future Work** | **Not yet implemented** |
 | Async extraction job queue, DB-indexed multi-tenant matching, CORS/TLS, real-world MSME scan benchmark, GSTN/bank/Tally connectors | **Proposed Future Work** | **Not yet implemented** |
-
