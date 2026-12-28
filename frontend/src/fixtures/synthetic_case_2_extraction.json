@@ -1,0 +1,939 @@
+{
+  "schema_version": "2.0",
+  "filename": "synthetic_transaction_case_2.pdf",
+  "page_count": 5,
+  "model": "gemini-3.5-flash",
+  "document_count": 5,
+  "segmentation": [
+    {
+      "document_type": "purchase_order",
+      "title_or_heading": "PURCHASE ORDER",
+      "page_numbers": [
+        1
+      ],
+      "shares_page_with_other_documents": false,
+      "region_hint": null,
+      "confidence": 1.0,
+      "boundary_reason": "Page 1 is a complete single-page Purchase Order.",
+      "document_id": "doc_1"
+    },
+    {
+      "document_type": "supplier_invoice",
+      "title_or_heading": "SUPPLIER INVOICE",
+      "page_numbers": [
+        2
+      ],
+      "shares_page_with_other_documents": false,
+      "region_hint": null,
+      "confidence": 1.0,
+      "boundary_reason": "Page 2 is a complete single-page Supplier Invoice.",
+      "document_id": "doc_2"
+    },
+    {
+      "document_type": "delivery_challan_and_warehouse_receipt",
+      "title_or_heading": "DELIVERY CHALLAN AND WAREHOUSE RECEIPT",
+      "page_numbers": [
+        3
+      ],
+      "shares_page_with_other_documents": false,
+      "region_hint": null,
+      "confidence": 1.0,
+      "boundary_reason": "Page 3 is a combined Delivery Challan and Warehouse Receipt document.",
+      "document_id": "doc_3"
+    },
+    {
+      "document_type": "payment_advice",
+      "title_or_heading": "PAYMENT ADVICE RECORDS",
+      "page_numbers": [
+        4
+      ],
+      "shares_page_with_other_documents": false,
+      "region_hint": null,
+      "confidence": 1.0,
+      "boundary_reason": "Page 4 is a single-page Payment Advice Records document listing payment advice entries.",
+      "document_id": "doc_4"
+    },
+    {
+      "document_type": "buyer_email",
+      "title_or_heading": "BUYER ACCOUNTS EMAIL",
+      "page_numbers": [
+        5
+      ],
+      "shares_page_with_other_documents": false,
+      "region_hint": null,
+      "confidence": 1.0,
+      "boundary_reason": "Page 5 is a complete single-page email from the buyer accounts team.",
+      "document_id": "doc_5"
+    }
+  ],
+  "documents": [
+    {
+      "document_metadata": {
+        "document_type": "purchase_order",
+        "document_type_label": "PURCHASE ORDER",
+        "document_reference": "MAS/PO/26-1187",
+        "document_date": "2026-12-02",
+        "purchase_order_references": [
+          "MAS/PO/26-1187"
+        ],
+        "invoice_references": [],
+        "challan_references": [],
+        "document_disclaimers": [
+          "SYNTHETIC TEST FIXTURE"
+        ]
+      },
+      "parties": {
+        "buyer_name": "Meridian Auto Systems Private Limited",
+        "supplier_name": "Deccan Fasteners and Components",
+        "buyer_address": null,
+        "supplier_address": null,
+        "sender_email": null,
+        "recipient_email": null
+      },
+      "commercial_terms": {
+        "delivery_due_date": "2026-12-08",
+        "split_delivery_rule": "Split deliveries require written approval.",
+        "payment_terms": "Payment within 30 days after correct invoice and accepted delivery."
+      },
+      "transaction": {
+        "line_items": [
+          {
+            "item_description": "Grade 8.8 hexagonal steel fasteners",
+            "quantity": 2000.0,
+            "unit": "units",
+            "unit_price": 75.0,
+            "line_total": 150000.0,
+            "lot_reference": null,
+            "source_page": 1,
+            "source_text": "Grade 8.8 hexagonal steel fasteners 2,000 units INR 75 each INR 150,000"
+          }
+        ],
+        "subtotal": 150000.0,
+        "tax_amount": null,
+        "tax_note": "before GST",
+        "total_amount": 150000.0,
+        "currency": "INR"
+      },
+      "delivery": null,
+      "payments": [],
+      "communication": null,
+      "uncertainties": [],
+      "evidence": {
+        "source_pages": [
+          1
+        ],
+        "field_provenance": [
+          {
+            "field_path": "document_metadata.document_type",
+            "source_page": 1,
+            "source_text": "PURCHASE ORDER",
+            "confidence": 1.0
+          },
+          {
+            "field_path": "document_metadata.document_type_label",
+            "source_page": 1,
+            "source_text": "PURCHASE ORDER",
+            "confidence": 1.0
+          },
+          {
+            "field_path": "document_metadata.document_reference",
+            "source_page": 1,
+            "source_text": "MAS/PO/26-1187",
+            "confidence": 1.0
+          },
+          {
+            "field_path": "document_metadata.document_date",
+            "source_page": 1,
+            "source_text": "2 December 2026",
+            "confidence": 1.0
+          },
+          {
+            "field_path": "parties.buyer_name",
+            "source_page": 1,
+            "source_text": "Meridian Auto Systems Private Limited",
+            "confidence": 1.0
+          },
+          {
+            "field_path": "parties.supplier_name",
+            "source_page": 1,
+            "source_text": "Deccan Fasteners and Components",
+            "confidence": 1.0
+          },
+          {
+            "field_path": "commercial_terms.delivery_due_date",
+            "source_page": 1,
+            "source_text": "Delivery by 8 December 2026",
+            "confidence": 1.0
+          },
+          {
+            "field_path": "commercial_terms.split_delivery_rule",
+            "source_page": 1,
+            "source_text": "Split deliveries require written approval.",
+            "confidence": 1.0
+          },
+          {
+            "field_path": "commercial_terms.payment_terms",
+            "source_page": 1,
+            "source_text": "Payment within 30 days after correct invoice and accepted delivery.",
+            "confidence": 1.0
+          },
+          {
+            "field_path": "transaction.subtotal",
+            "source_page": 1,
+            "source_text": "Total (Before GST)",
+            "confidence": 1.0
+          },
+          {
+            "field_path": "transaction.tax_note",
+            "source_page": 1,
+            "source_text": "before GST",
+            "confidence": 1.0
+          },
+          {
+            "field_path": "transaction.total_amount",
+            "source_page": 1,
+            "source_text": "Total Order Value: INR 150,000 before GST.",
+            "confidence": 1.0
+          },
+          {
+            "field_path": "transaction.currency",
+            "source_page": 1,
+            "source_text": "INR",
+            "confidence": 1.0
+          }
+        ],
+        "confidence": 1.0,
+        "missing_fields": [
+          "parties.buyer_address",
+          "parties.supplier_address",
+          "parties.sender_email",
+          "parties.recipient_email",
+          "transaction.tax_amount",
+          "delivery",
+          "communication"
+        ]
+      },
+      "document_id": "doc_1",
+      "page_numbers": [
+        1
+      ],
+      "shares_page_with_other_documents": false,
+      "region_hint": null,
+      "extraction_warnings": []
+    },
+    {
+      "document_metadata": {
+        "document_type": "supplier_invoice",
+        "document_type_label": "SUPPLIER INVOICE",
+        "document_reference": "DFC/INV/26-204",
+        "document_date": "2026-12-09",
+        "purchase_order_references": [
+          "MAS/PO/26-1187"
+        ],
+        "invoice_references": [
+          "DFC/INV/26-204"
+        ],
+        "challan_references": [],
+        "document_disclaimers": [
+          "GST excluded. Synthetic test artefact, not a valid tax invoice."
+        ]
+      },
+      "parties": {
+        "buyer_name": "Meridian Auto Systems Private Limited",
+        "supplier_name": "Deccan Fasteners and Components",
+        "buyer_address": null,
+        "supplier_address": null,
+        "sender_email": null,
+        "recipient_email": null
+      },
+      "commercial_terms": null,
+      "transaction": {
+        "line_items": [
+          {
+            "item_description": "Grade 8.8 hexagonal steel fasteners",
+            "quantity": 2000.0,
+            "unit": "units",
+            "unit_price": 75.0,
+            "line_total": 150000.0,
+            "lot_reference": null,
+            "source_page": 2,
+            "source_text": "Grade 8.8 hexagonal steel fasteners 2,000 units INR 75 INR 150,000"
+          }
+        ],
+        "subtotal": 150000.0,
+        "tax_amount": null,
+        "tax_note": "Excluded",
+        "total_amount": 150000.0,
+        "currency": "INR"
+      },
+      "delivery": null,
+      "payments": [],
+      "communication": null,
+      "uncertainties": [
+        {
+          "category": "non_tax_document_disclaimer",
+          "description": "Notice states GST excluded and synthetic test artefact, not a valid tax invoice.",
+          "stated_value": null,
+          "is_signed": null,
+          "is_dated": null,
+          "is_binding": null,
+          "source_page": 2,
+          "source_text": "Notice: GST excluded. Synthetic test artefact, not a valid tax invoice."
+        }
+      ],
+      "evidence": {
+        "source_pages": [
+          2
+        ],
+        "field_provenance": [
+          {
+            "field_path": "document_metadata.document_type_label",
+            "source_page": 2,
+            "source_text": "SUPPLIER INVOICE",
+            "confidence": 1.0
+          },
+          {
+            "field_path": "document_metadata.document_reference",
+            "source_page": 2,
+            "source_text": "DFC/INV/26-204",
+            "confidence": 1.0
+          },
+          {
+            "field_path": "document_metadata.document_date",
+            "source_page": 2,
+            "source_text": "9 December 2026",
+            "confidence": 1.0
+          },
+          {
+            "field_path": "document_metadata.purchase_order_references[0]",
+            "source_page": 2,
+            "source_text": "MAS/PO/26-1187",
+            "confidence": 1.0
+          },
+          {
+            "field_path": "parties.buyer_name",
+            "source_page": 2,
+            "source_text": "Meridian Auto Systems Private Limited",
+            "confidence": 1.0
+          },
+          {
+            "field_path": "parties.supplier_name",
+            "source_page": 2,
+            "source_text": "Deccan Fasteners and Components",
+            "confidence": 1.0
+          },
+          {
+            "field_path": "transaction.subtotal",
+            "source_page": 2,
+            "source_text": "INR 150,000",
+            "confidence": 1.0
+          },
+          {
+            "field_path": "transaction.tax_note",
+            "source_page": 2,
+            "source_text": "Excluded",
+            "confidence": 1.0
+          },
+          {
+            "field_path": "transaction.total_amount",
+            "source_page": 2,
+            "source_text": "INR 150,000",
+            "confidence": 1.0
+          },
+          {
+            "field_path": "transaction.currency",
+            "source_page": 2,
+            "source_text": "INR",
+            "confidence": 1.0
+          }
+        ],
+        "confidence": 1.0,
+        "missing_fields": [
+          "parties.buyer_address",
+          "parties.supplier_address",
+          "parties.sender_email",
+          "parties.recipient_email",
+          "commercial_terms",
+          "transaction.tax_amount",
+          "delivery",
+          "payments",
+          "communication"
+        ]
+      },
+      "document_id": "doc_2",
+      "page_numbers": [
+        2
+      ],
+      "shares_page_with_other_documents": false,
+      "region_hint": null,
+      "extraction_warnings": []
+    },
+    {
+      "document_metadata": {
+        "document_type": "delivery_challan_and_warehouse_receipt",
+        "document_type_label": "DELIVERY CHALLAN AND WAREHOUSE RECEIPT",
+        "document_reference": "DFC/DC/26-091",
+        "document_date": null,
+        "purchase_order_references": [],
+        "invoice_references": [],
+        "challan_references": [
+          "DFC/DC/26-091"
+        ],
+        "document_disclaimers": [
+          "DOCUMENT 3 OF 5 | PAGE 3 | SYNTHETIC TEST FIXTURE"
+        ]
+      },
+      "parties": {
+        "buyer_name": "Meridian Auto Systems Private Limited",
+        "supplier_name": "Deccan Fasteners and Components",
+        "buyer_address": null,
+        "supplier_address": null,
+        "sender_email": null,
+        "recipient_email": null
+      },
+      "commercial_terms": null,
+      "transaction": {
+        "line_items": [
+          {
+            "item_description": "Grade 8.8 hexagonal steel fasteners",
+            "quantity": null,
+            "unit": null,
+            "unit_price": null,
+            "line_total": null,
+            "lot_reference": null,
+            "source_page": 3,
+            "source_text": "Item Description Grade 8.8 hexagonal steel fasteners"
+          }
+        ],
+        "subtotal": null,
+        "tax_amount": null,
+        "tax_note": null,
+        "total_amount": null,
+        "currency": null
+      },
+      "delivery": {
+        "challan_reference": "DFC/DC/26-091",
+        "dispatch_date": "2026-12-07",
+        "receipt_date": "2026-12-08",
+        "dispatched_quantity": 2000.0,
+        "physically_received_quantity": 1850.0,
+        "damaged_quantity": 20.0,
+        "lots": [
+          {
+            "lot_name": "Lot A",
+            "dispatched_quantity": 1200.0,
+            "received_quantity": 1200.0,
+            "status_note": "Counted at 1,200 units",
+            "source_page": 3,
+            "source_text": "Lot A 1,200 units Counted at 1,200 units"
+          },
+          {
+            "lot_name": "Lot B",
+            "dispatched_quantity": 800.0,
+            "received_quantity": null,
+            "status_note": "Count pending due to damaged packaging",
+            "source_page": 3,
+            "source_text": "Lot B 800 units Count pending due to damaged packaging"
+          }
+        ],
+        "acceptance_scope_clause": "Signature confirms package receipt only, not final quantity or quality acceptance.",
+        "missing_supporting_documents": [
+          "quality report",
+          "signed shortage claim"
+        ]
+      },
+      "payments": [],
+      "communication": null,
+      "uncertainties": [
+        {
+          "category": "pending_count",
+          "description": "Lot B count pending due to damaged packaging.",
+          "stated_value": null,
+          "is_signed": null,
+          "is_dated": null,
+          "is_binding": null,
+          "source_page": 3,
+          "source_text": "Lot B count pending due to damaged packaging."
+        },
+        {
+          "category": "damaged_goods",
+          "description": "20 visibly damaged units.",
+          "stated_value": "20",
+          "is_signed": null,
+          "is_dated": null,
+          "is_binding": null,
+          "source_page": 3,
+          "source_text": "20 visibly damaged units."
+        },
+        {
+          "category": "missing_supporting_document",
+          "description": "No quality report or signed shortage claim.",
+          "stated_value": null,
+          "is_signed": null,
+          "is_dated": null,
+          "is_binding": null,
+          "source_page": 3,
+          "source_text": "No quality report or signed shortage claim."
+        },
+        {
+          "category": "handwritten_annotation",
+          "description": "Unsigned and undated handwritten annotation claiming final count 1,780.",
+          "stated_value": "1,780",
+          "is_signed": false,
+          "is_dated": false,
+          "is_binding": false,
+          "source_page": 3,
+          "source_text": "Unsigned and undated handwritten annotation: final count 1,780."
+        },
+        {
+          "category": "receipt_scope_disclaimer",
+          "description": "Receipt acknowledgement signature confirms package receipt only, not final quantity or quality acceptance.",
+          "stated_value": null,
+          "is_signed": null,
+          "is_dated": null,
+          "is_binding": false,
+          "source_page": 3,
+          "source_text": "Receipt Acknowledgement Clause: Signature confirms package receipt only, not final quantity or quality acceptance."
+        }
+      ],
+      "evidence": {
+        "source_pages": [
+          3
+        ],
+        "field_provenance": [
+          {
+            "field_path": "document_metadata.document_type_label",
+            "source_page": 3,
+            "source_text": "DELIVERY CHALLAN AND WAREHOUSE RECEIPT",
+            "confidence": 1.0
+          },
+          {
+            "field_path": "document_metadata.document_reference",
+            "source_page": 3,
+            "source_text": "Challan Reference DFC/DC/26-091",
+            "confidence": 1.0
+          },
+          {
+            "field_path": "parties.supplier_name",
+            "source_page": 3,
+            "source_text": "Supplier Deccan Fasteners and Components",
+            "confidence": 1.0
+          },
+          {
+            "field_path": "parties.buyer_name",
+            "source_page": 3,
+            "source_text": "Buyer Meridian Auto Systems Private Limited",
+            "confidence": 1.0
+          },
+          {
+            "field_path": "delivery.dispatch_date",
+            "source_page": 3,
+            "source_text": "Dispatch Date 7 December 2026",
+            "confidence": 1.0
+          },
+          {
+            "field_path": "delivery.receipt_date",
+            "source_page": 3,
+            "source_text": "Warehouse Receipt Date 8 December 2026",
+            "confidence": 1.0
+          },
+          {
+            "field_path": "delivery.dispatched_quantity",
+            "source_page": 3,
+            "source_text": "Total Dispatched 2,000 units",
+            "confidence": 1.0
+          },
+          {
+            "field_path": "delivery.physically_received_quantity",
+            "source_page": 3,
+            "source_text": "1,850 physically received recorded by warehouse",
+            "confidence": 1.0
+          },
+          {
+            "field_path": "delivery.damaged_quantity",
+            "source_page": 3,
+            "source_text": "20 visibly damaged units.",
+            "confidence": 1.0
+          },
+          {
+            "field_path": "delivery.acceptance_scope_clause",
+            "source_page": 3,
+            "source_text": "Signature confirms package receipt only, not final quantity or quality acceptance.",
+            "confidence": 1.0
+          }
+        ],
+        "confidence": 1.0,
+        "missing_fields": [
+          "document_metadata.document_date",
+          "parties.buyer_address",
+          "parties.supplier_address",
+          "parties.sender_email",
+          "parties.recipient_email",
+          "commercial_terms",
+          "transaction.subtotal",
+          "transaction.tax_amount",
+          "transaction.tax_note",
+          "transaction.total_amount",
+          "transaction.currency",
+          "communication"
+        ]
+      },
+      "document_id": "doc_3",
+      "page_numbers": [
+        3
+      ],
+      "shares_page_with_other_documents": false,
+      "region_hint": null,
+      "extraction_warnings": []
+    },
+    {
+      "document_metadata": {
+        "document_type": "payment_advice",
+        "document_type_label": "PAYMENT ADVICE RECORDS",
+        "document_reference": null,
+        "document_date": null,
+        "purchase_order_references": [],
+        "invoice_references": [],
+        "challan_references": [],
+        "document_disclaimers": [
+          "Evidence Limitation: Both records above are payer-side advice records. No supplier bank confirmation is attached or available."
+        ]
+      },
+      "parties": {
+        "buyer_name": "Meridian Auto Systems Private Limited",
+        "supplier_name": "Deccan Fasteners and Components",
+        "buyer_address": null,
+        "supplier_address": null,
+        "sender_email": null,
+        "recipient_email": null
+      },
+      "commercial_terms": null,
+      "transaction": null,
+      "delivery": null,
+      "payments": [
+        {
+          "payment_label": "Payment A",
+          "payment_reference": "MAS-UTR-261210-441",
+          "payment_date": "2026-12-10",
+          "payment_amount": 60000.0,
+          "currency": "INR",
+          "stated_status": "Successful",
+          "evidence_source": "payer_payment_advice",
+          "is_bank_confirmed": false,
+          "confirmation_note": "Payer-side advice record; no supplier bank confirmation is attached or available.",
+          "payment_narration": null,
+          "source_page": 4,
+          "source_text": "Payment A MAS-UTR-261210-441 10 December 2026 INR 60,000 Successful"
+        },
+        {
+          "payment_label": "Payment B",
+          "payment_reference": "MAS-UTR-261215-908",
+          "payment_date": "2026-12-15",
+          "payment_amount": 50000.0,
+          "currency": "INR",
+          "stated_status": "Processed",
+          "evidence_source": "payer_payment_advice",
+          "is_bank_confirmed": false,
+          "confirmation_note": "Payer-side advice record; no supplier bank confirmation is attached or available.",
+          "payment_narration": null,
+          "source_page": 4,
+          "source_text": "Payment B MAS-UTR-261215-908 15 December 2026 INR 50,000 Processed"
+        }
+      ],
+      "communication": null,
+      "uncertainties": [
+        {
+          "category": "unconfirmed_payment",
+          "description": "Both payment records are payer-side advice records without attached or available supplier bank confirmation.",
+          "stated_value": null,
+          "is_signed": null,
+          "is_dated": null,
+          "is_binding": null,
+          "source_page": 4,
+          "source_text": "Evidence Limitation: Both records above are payer-side advice records. No supplier bank confirmation is attached or available."
+        }
+      ],
+      "evidence": {
+        "source_pages": [
+          4
+        ],
+        "field_provenance": [
+          {
+            "field_path": "document_metadata.document_type_label",
+            "source_page": 4,
+            "source_text": "PAYMENT ADVICE RECORDS",
+            "confidence": 1.0
+          },
+          {
+            "field_path": "parties.buyer_name",
+            "source_page": 4,
+            "source_text": "Payer (Buyer) Meridian Auto Systems Private Limited",
+            "confidence": 1.0
+          },
+          {
+            "field_path": "parties.supplier_name",
+            "source_page": 4,
+            "source_text": "Payee (Supplier) Deccan Fasteners and Components",
+            "confidence": 1.0
+          }
+        ],
+        "confidence": 1.0,
+        "missing_fields": [
+          "document_metadata.document_reference",
+          "document_metadata.document_date",
+          "parties.buyer_address",
+          "parties.supplier_address",
+          "parties.sender_email",
+          "parties.recipient_email",
+          "commercial_terms",
+          "transaction",
+          "delivery",
+          "communication"
+        ]
+      },
+      "document_id": "doc_4",
+      "page_numbers": [
+        4
+      ],
+      "shares_page_with_other_documents": false,
+      "region_hint": null,
+      "extraction_warnings": []
+    },
+    {
+      "document_metadata": {
+        "document_type": "buyer_email",
+        "document_type_label": "BUYER ACCOUNTS EMAIL",
+        "document_reference": null,
+        "document_date": "2026-12-16",
+        "purchase_order_references": [],
+        "invoice_references": [],
+        "challan_references": [],
+        "document_disclaimers": [
+          "DOCUMENT 5 OF 5 | PAGE 5 | SYNTHETIC TEST FIXTURE"
+        ]
+      },
+      "parties": {
+        "buyer_name": "Meridian Auto Systems Private Limited",
+        "supplier_name": "Deccan Fasteners and Components",
+        "buyer_address": null,
+        "supplier_address": null,
+        "sender_email": "accounts.payable@meridian-auto.example",
+        "recipient_email": "accounts@deccan-fasteners.example"
+      },
+      "commercial_terms": null,
+      "transaction": null,
+      "delivery": {
+        "challan_reference": null,
+        "dispatch_date": null,
+        "receipt_date": null,
+        "dispatched_quantity": null,
+        "physically_received_quantity": 1850.0,
+        "damaged_quantity": 20.0,
+        "lots": [],
+        "acceptance_scope_clause": null,
+        "missing_supporting_documents": [
+          "signed final count",
+          "quality report",
+          "debit note",
+          "approved deduction calculation"
+        ]
+      },
+      "payments": [],
+      "communication": {
+        "direction": "buyer_to_supplier",
+        "sender_email": "accounts.payable@meridian-auto.example",
+        "recipient_email": "accounts@deccan-fasteners.example",
+        "sent_date": "2026-12-16",
+        "subject": "Provisional INR 12,000 Hold Notice - Fasteners Shipment Discrepancy",
+        "stated_facts": [
+          "Meridian Auto Systems Private Limited is placing a provisional INR 12,000 hold for shortage and damage on the recent fasteners shipment pending resolution.",
+          "Warehouse receipt record shows 1,850 units physically received, whereas an unsigned and undated handwritten annotation notes a final count of 1,780, alongside 20 visibly damaged units.",
+          "At present, there is no signed final count, quality report, debit note, or approved deduction calculation on file.",
+          "The INR 12,000 hold is provisional and is not an agreed deduction."
+        ],
+        "provisional_holds": [
+          {
+            "amount": 12000.0,
+            "currency": "INR",
+            "reason": "shortage and damage on the recent fasteners shipment pending resolution",
+            "is_provisional": true,
+            "is_agreed_deduction": false,
+            "missing_supporting_documents": [
+              "signed final count",
+              "quality report",
+              "debit note",
+              "approved deduction calculation"
+            ],
+            "source_page": 5,
+            "source_text": "Meridian Auto Systems Private Limited is placing a provisional INR 12,000 hold for shortage and damage on the recent fasteners shipment pending resolution. ... Please note explicitly that this INR 12,000 hold is provisional and is not an agreed deduction."
+          }
+        ]
+      },
+      "uncertainties": [
+        {
+          "category": "provisional_hold",
+          "description": "Hold of INR 12,000 is explicitly noted as provisional and not an agreed deduction.",
+          "stated_value": "12,000",
+          "is_signed": null,
+          "is_dated": null,
+          "is_binding": false,
+          "source_page": 5,
+          "source_text": "Please note explicitly that this INR 12,000 hold is provisional and is not an agreed deduction."
+        },
+        {
+          "category": "handwritten_annotation",
+          "description": "Unsigned and undated handwritten annotation notes a final count of 1,780.",
+          "stated_value": "1,780",
+          "is_signed": false,
+          "is_dated": false,
+          "is_binding": false,
+          "source_page": 5,
+          "source_text": "unsigned and undated handwritten annotation notes a final count of 1,780"
+        },
+        {
+          "category": "contradictory_figure",
+          "description": "Warehouse receipt record shows 1,850 units physically received vs handwritten annotation of 1,780 units.",
+          "stated_value": "1,850 vs 1,780",
+          "is_signed": null,
+          "is_dated": null,
+          "is_binding": null,
+          "source_page": 5,
+          "source_text": "Our warehouse receipt record shows 1,850 units physically received, whereas an unsigned and undated handwritten annotation notes a final count of 1,780"
+        },
+        {
+          "category": "damaged_goods",
+          "description": "20 visibly damaged units recorded.",
+          "stated_value": "20",
+          "is_signed": null,
+          "is_dated": null,
+          "is_binding": null,
+          "source_page": 5,
+          "source_text": "alongside 20 visibly damaged units."
+        },
+        {
+          "category": "missing_supporting_document",
+          "description": "Missing signed final count, quality report, debit note, or approved deduction calculation.",
+          "stated_value": null,
+          "is_signed": null,
+          "is_dated": null,
+          "is_binding": null,
+          "source_page": 5,
+          "source_text": "At present, there is no signed final count, quality report, debit note, or approved deduction calculation on file."
+        }
+      ],
+      "evidence": {
+        "source_pages": [
+          5
+        ],
+        "field_provenance": [
+          {
+            "field_path": "document_metadata.document_type",
+            "source_page": 5,
+            "source_text": "BUYER ACCOUNTS EMAIL",
+            "confidence": 1.0
+          },
+          {
+            "field_path": "document_metadata.document_type_label",
+            "source_page": 5,
+            "source_text": "BUYER ACCOUNTS EMAIL",
+            "confidence": 1.0
+          },
+          {
+            "field_path": "document_metadata.document_date",
+            "source_page": 5,
+            "source_text": "16 December 2026",
+            "confidence": 1.0
+          },
+          {
+            "field_path": "parties.buyer_name",
+            "source_page": 5,
+            "source_text": "Meridian Auto Systems Private Limited",
+            "confidence": 1.0
+          },
+          {
+            "field_path": "parties.supplier_name",
+            "source_page": 5,
+            "source_text": "Deccan Fasteners and Components",
+            "confidence": 1.0
+          },
+          {
+            "field_path": "parties.sender_email",
+            "source_page": 5,
+            "source_text": "accounts.payable@meridian-auto.example",
+            "confidence": 1.0
+          },
+          {
+            "field_path": "parties.recipient_email",
+            "source_page": 5,
+            "source_text": "accounts@deccan-fasteners.example",
+            "confidence": 1.0
+          },
+          {
+            "field_path": "delivery.physically_received_quantity",
+            "source_page": 5,
+            "source_text": "1,850 units physically received",
+            "confidence": 1.0
+          },
+          {
+            "field_path": "delivery.damaged_quantity",
+            "source_page": 5,
+            "source_text": "20 visibly damaged units",
+            "confidence": 1.0
+          },
+          {
+            "field_path": "communication.direction",
+            "source_page": 5,
+            "source_text": "From accounts.payable@meridian-auto.example To accounts@deccan-fasteners.example",
+            "confidence": 1.0
+          },
+          {
+            "field_path": "communication.sender_email",
+            "source_page": 5,
+            "source_text": "accounts.payable@meridian-auto.example",
+            "confidence": 1.0
+          },
+          {
+            "field_path": "communication.recipient_email",
+            "source_page": 5,
+            "source_text": "accounts@deccan-fasteners.example",
+            "confidence": 1.0
+          },
+          {
+            "field_path": "communication.sent_date",
+            "source_page": 5,
+            "source_text": "16 December 2026",
+            "confidence": 1.0
+          },
+          {
+            "field_path": "communication.subject",
+            "source_page": 5,
+            "source_text": "Provisional INR 12,000 Hold Notice - Fasteners Shipment Discrepancy",
+            "confidence": 1.0
+          }
+        ],
+        "confidence": 1.0,
+        "missing_fields": [
+          "document_metadata.document_reference",
+          "parties.buyer_address",
+          "parties.supplier_address",
+          "commercial_terms",
+          "transaction",
+          "delivery.challan_reference",
+          "delivery.dispatch_date",
+          "delivery.receipt_date",
+          "delivery.dispatched_quantity",
+          "delivery.acceptance_scope_clause"
+        ]
+      },
+      "document_id": "doc_5",
+      "page_numbers": [
+        5
+      ],
+      "shares_page_with_other_documents": false,
+      "region_hint": null,
+      "extraction_warnings": []
+    }
+  ],
+  "unassigned_pages": [],
+  "warnings": []
+}
