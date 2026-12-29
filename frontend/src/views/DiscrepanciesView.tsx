@@ -12,7 +12,37 @@ import { useMemo, useState } from "react";
 import { EpistemicBadge } from "../components/EpistemicBadge";
 import { ProvenanceChip } from "../components/ProvenanceChip";
 import { useLedger } from "../state/ledgerStore";
-import type { ReconciliationDiscrepancy, UnresolvedQuestion } from "../types/contracts";
+import type {
+  DiscrepancyCategory,
+  ReconciliationDiscrepancy,
+  UnresolvedQuestion,
+} from "../types/contracts";
+import { formatIndianNumber } from "../utils/formatCurrency";
+
+const QUANTITY_DISCREPANCY_CATEGORIES = new Set<DiscrepancyCategory>([
+  "quantity_mismatch",
+  "dispatch_vs_receipt_shortage",
+  "ordered_vs_dispatched_mismatch",
+  "ordered_vs_received_mismatch",
+  "damaged_goods",
+  "pending_lot_count",
+]);
+
+/**
+ * Format discrepancy comparison values only when the category is explicitly a
+ * quantity. Monetary categories lack a currency field on ReconciliationDiscrepancy,
+ * so they remain verbatim (never inferring currency from context).
+ */
+function formatDiscrepancyValue(
+  value: string | null,
+  category: DiscrepancyCategory,
+): string {
+  if (value === null) return "—";
+  if (QUANTITY_DISCREPANCY_CATEGORIES.has(category)) {
+    return formatIndianNumber(value);
+  }
+  return value;
+}
 
 function humanize(value: string): string {
   return value
@@ -170,7 +200,7 @@ export function DiscrepanciesView({ onOpenReview }: DiscrepanciesViewProps) {
                         Expected / Primary
                       </dt>
                       <dd className="mt-0.5 font-mono font-semibold text-slate-900 tabular-nums">
-                        {disc.expected_or_primary_value ?? "—"}
+                        {formatDiscrepancyValue(disc.expected_or_primary_value, disc.category)}
                       </dd>
                     </div>
                     <div>
@@ -178,7 +208,7 @@ export function DiscrepanciesView({ onOpenReview }: DiscrepanciesViewProps) {
                         Observed / Comparing
                       </dt>
                       <dd className="mt-0.5 font-mono font-semibold text-slate-900 tabular-nums">
-                        {disc.observed_or_comparing_value ?? "—"}
+                        {formatDiscrepancyValue(disc.observed_or_comparing_value, disc.category)}
                       </dd>
                     </div>
                     <div>
@@ -186,7 +216,7 @@ export function DiscrepanciesView({ onOpenReview }: DiscrepanciesViewProps) {
                         Factual Delta (Not a Deduction)
                       </dt>
                       <dd className="mt-0.5 font-mono font-semibold text-rose-800 tabular-nums">
-                        {disc.delta_value ?? "—"}
+                        {formatDiscrepancyValue(disc.delta_value, disc.category)}
                       </dd>
                     </div>
                   </dl>

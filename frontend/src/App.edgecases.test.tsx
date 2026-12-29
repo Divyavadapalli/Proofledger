@@ -218,16 +218,18 @@ function createMinimalBackendFixtures() {
   return { matching, graph, report, queueInitial, decisionResp };
 }
 
-function EdgeCaseAppHarness({ initialView = "upload" }: { initialView?: WorkbenchView }) {
+function EdgeCaseAppHarness({ initialView = "home" }: { initialView?: WorkbenchView }) {
   const [view, setView] = useState<WorkbenchView>(initialView);
   const { decisionHistory } = useLedger();
   return (
     <div>
       <TopBar activeView={view} onSelectView={setView} />
       <span data-testid="history-count">{decisionHistory.length}</span>
-      {view === "upload" && <UploadPipelineView onOpenOverview={() => setView("overview")} />}
-      {view === "review" && (
-        <HumanReviewView onOpenReconciliation={() => setView("reconciliation")} />
+      {(view === "home" || view === "upload") && (
+        <UploadPipelineView onOpenOverview={() => setView("transactions")} />
+      )}
+      {(view === "evidence" || view === "review") && (
+        <HumanReviewView onOpenReconciliation={() => setView("transactions")} />
       )}
       <ProvenanceDrawer />
     </div>
@@ -368,8 +370,8 @@ describe("Stage 4 Edge Cases", () => {
       fireEvent.click(screen.getByRole("button", { name: /Run Synthetic Case 2 Fixture/i }));
       await waitFor(() => expect(screen.getByText(/DEMO FIXTURE ACTIVE:/i)).toBeTruthy());
 
-      // 2. Confirm a decision in Human Review so unsaved review history exists
-      fireEvent.click(screen.getByRole("button", { name: /5\. Human Review/i }));
+      // 2. Confirm a decision in Evidence (Human Review) so unsaved review history exists
+      fireEvent.click(screen.getByRole("button", { name: /Evidence/i }));
       fireEvent.click(screen.getByRole("button", { name: "Confirm Link" }));
       fireEvent.click(screen.getByRole("button", { name: "Confirm & Apply Link" }));
       await waitFor(() => expect(screen.getByTestId("history-count").textContent).toBe("1"));

@@ -14,6 +14,7 @@ import { useState } from "react";
 import { EpistemicBadge } from "../components/EpistemicBadge";
 import { ProvenanceChip } from "../components/ProvenanceChip";
 import { useLedger } from "../state/ledgerStore";
+import { formatCurrency, formatIndianNumber } from "../utils/formatCurrency";
 import type {
   DeliveryEvidenceRecord,
   HoldsAndDeductionsSummary,
@@ -29,8 +30,7 @@ function humanize(value: string): string {
 }
 
 function formatAmount(amount: string | null, currency: string | null): string {
-  if (amount === null) return "—";
-  return currency ? `${currency} ${amount}` : amount;
+  return formatCurrency(amount, currency);
 }
 
 function DeliveryRecordCard({ record }: { record: DeliveryEvidenceRecord }) {
@@ -73,19 +73,19 @@ function DeliveryRecordCard({ record }: { record: DeliveryEvidenceRecord }) {
         <div>
           <dt className="text-[11px] text-slate-500">Dispatched</dt>
           <dd className="mt-0.5 font-mono font-semibold text-slate-900 tabular-nums">
-            {record.dispatched_quantity ?? "—"}
+            {formatIndianNumber(record.dispatched_quantity)}
           </dd>
         </div>
         <div>
           <dt className="text-[11px] text-slate-500">Physically Received</dt>
           <dd className="mt-0.5 font-mono font-semibold text-slate-900 tabular-nums">
-            {record.physically_received_quantity ?? "—"}
+            {formatIndianNumber(record.physically_received_quantity)}
           </dd>
         </div>
         <div>
           <dt className="text-[11px] text-slate-500">Visibly Damaged</dt>
           <dd className="mt-0.5 font-mono font-semibold text-rose-800 tabular-nums">
-            {record.damaged_quantity ?? "—"}
+            {formatIndianNumber(record.damaged_quantity)}
           </dd>
         </div>
       </dl>
@@ -133,10 +133,12 @@ function DeliveryRecordCard({ record }: { record: DeliveryEvidenceRecord }) {
                       {lot.lot_name ?? "Unnamed lot"}
                     </td>
                     <td className="px-2.5 py-1.5 font-mono tabular-nums">
-                      {lot.dispatched_quantity ?? "—"}
+                      {formatIndianNumber(lot.dispatched_quantity)}
                     </td>
                     <td className="px-2.5 py-1.5 font-mono tabular-nums">
-                      {lot.received_quantity ?? "Pending"}
+                      {lot.received_quantity === null
+                        ? "Pending"
+                        : formatIndianNumber(lot.received_quantity)}
                     </td>
                     <td className="px-2.5 py-1.5">
                       {lot.is_count_pending ? (
@@ -720,7 +722,9 @@ export function ReconciliationView({ onOpenReview }: ReconciliationViewProps) {
                         </p>
                         <p className="text-slate-600 tabular-nums">
                           Ordered Qty:{" "}
-                          {activeCase.commercial_comparison.ordered_quantity_total ?? "—"}{" "}
+                          {formatIndianNumber(
+                            activeCase.commercial_comparison.ordered_quantity_total,
+                          )}{" "}
                           {activeCase.commercial_comparison.ordered_quantity_unit ?? ""}
                           {t.tax_note ? ` · ${t.tax_note}` : ""}
                         </p>
@@ -748,7 +752,9 @@ export function ReconciliationView({ onOpenReview }: ReconciliationViewProps) {
                         </p>
                         <p className="text-slate-600 tabular-nums">
                           Invoiced Qty:{" "}
-                          {activeCase.commercial_comparison.invoiced_quantity_total ?? "—"}{" "}
+                          {formatIndianNumber(
+                            activeCase.commercial_comparison.invoiced_quantity_total,
+                          )}{" "}
                           {activeCase.commercial_comparison.invoiced_quantity_unit ?? ""}
                           {t.tax_note ? ` · Tax note: ${t.tax_note}` : ""}
                         </p>
@@ -779,42 +785,57 @@ export function ReconciliationView({ onOpenReview }: ReconciliationViewProps) {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-stone-100 bg-white">
-                      {activeCase.commercial_comparison.line_item_comparisons.map((cmp) => (
-                        <tr key={cmp.comparison_id}>
-                          <td className="px-3 py-2 font-medium text-slate-900">
-                            {cmp.po_line?.item_description ??
-                              cmp.invoice_line?.item_description ??
-                              "—"}
-                          </td>
-                          <td className="px-3 py-2">
-                            <EpistemicBadge
-                              label={humanize(cmp.match_basis)}
-                              tone={cmp.description_exact_match ? "confirmed" : "warning"}
-                            />
-                          </td>
-                          <td className="px-3 py-2 font-mono tabular-nums">
-                            {cmp.po_line
-                              ? `${cmp.po_line.quantity ?? "—"} @ ${cmp.po_line.unit_price ?? "—"}`
-                              : "—"}
-                          </td>
-                          <td className="px-3 py-2 font-mono tabular-nums">
-                            {cmp.invoice_line
-                              ? `${cmp.invoice_line.quantity ?? "—"} @ ${cmp.invoice_line.unit_price ?? "—"}`
-                              : "—"}
-                          </td>
-                          <td className="px-3 py-2">
-                            <div className="flex flex-wrap gap-1">
-                              {cmp.provenance.map((p, idx) => (
-                                <ProvenanceChip
-                                  key={`${cmp.comparison_id}-${idx}`}
-                                  provenance={p}
-                                  compact
-                                />
-                              ))}
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
+                      {(() => {
+                        const docCurrency = new Map<string, string | null>();
+                        for (const tot of activeCase.commercial_comparison.ordered_totals) {
+                          docCurrency.set(tot.document_id, tot.currency_iso ?? tot.currency_raw);
+                        }
+                        for (const tot of activeCase.commercial_comparison.invoiced_totals) {
+                          docCurrency.set(tot.document_id, tot.currency_iso ?? tot.currency_raw);
+                        }
+                        return activeCase.commercial_comparison.line_item_comparisons.map((cmp) => (
+                          <tr key={cmp.comparison_id}>
+                            <td className="px-3 py-2 font-medium text-slate-900">
+                              {cmp.po_line?.item_description ??
+                                cmp.invoice_line?.item_description ??
+                                "—"}
+                            </td>
+                            <td className="px-3 py-2">
+                              <EpistemicBadge
+                                label={humanize(cmp.match_basis)}
+                                tone={cmp.description_exact_match ? "confirmed" : "warning"}
+                              />
+                            </td>
+                            <td className="px-3 py-2 font-mono tabular-nums">
+                              {cmp.po_line
+                                ? `${formatIndianNumber(cmp.po_line.quantity)} @ ${formatCurrency(
+                                    cmp.po_line.unit_price,
+                                    docCurrency.get(cmp.po_line.document_id) ?? null,
+                                  )}`
+                                : "—"}
+                            </td>
+                            <td className="px-3 py-2 font-mono tabular-nums">
+                              {cmp.invoice_line
+                                ? `${formatIndianNumber(cmp.invoice_line.quantity)} @ ${formatCurrency(
+                                    cmp.invoice_line.unit_price,
+                                    docCurrency.get(cmp.invoice_line.document_id) ?? null,
+                                  )}`
+                                : "—"}
+                            </td>
+                            <td className="px-3 py-2">
+                              <div className="flex flex-wrap gap-1">
+                                {cmp.provenance.map((p, idx) => (
+                                  <ProvenanceChip
+                                    key={`${cmp.comparison_id}-${idx}`}
+                                    provenance={p}
+                                    compact
+                                  />
+                                ))}
+                              </div>
+                            </td>
+                          </tr>
+                        ));
+                      })()}
                     </tbody>
                   </table>
                 </div>
@@ -831,16 +852,24 @@ export function ReconciliationView({ onOpenReview }: ReconciliationViewProps) {
                 {activeCase.delivery_comparison.confirmed_delivery_records.length > 0 && (
                   <div className="flex flex-wrap gap-2 font-mono text-xs text-slate-700 tabular-nums">
                     <span>
-                      Dispatched: {activeCase.delivery_comparison.dispatched_quantity_total ?? "—"}
+                      Dispatched:{" "}
+                      {formatIndianNumber(
+                        activeCase.delivery_comparison.dispatched_quantity_total,
+                      )}
                     </span>
                     <span>·</span>
                     <span>
                       Received:{" "}
-                      {activeCase.delivery_comparison.physically_received_quantity_total ?? "—"}
+                      {formatIndianNumber(
+                        activeCase.delivery_comparison.physically_received_quantity_total,
+                      )}
                     </span>
                     <span>·</span>
                     <span>
-                      Damaged: {activeCase.delivery_comparison.damaged_quantity_total ?? "—"}
+                      Damaged:{" "}
+                      {formatIndianNumber(
+                        activeCase.delivery_comparison.damaged_quantity_total,
+                      )}
                     </span>
                   </div>
                 )}

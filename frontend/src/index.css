@@ -3,9 +3,29 @@
 @layer base {
   :root {
     color-scheme: light;
+    --pl-canvas: #fafaf9;
+    --pl-surface: #ffffff;
+    --pl-border: #e7e5e4;
+    --pl-ink: #0f172a;
+    --pl-ink-muted: #475569;
+  }
+
+  html {
+    background-color: var(--pl-canvas);
+    color: var(--pl-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   .tabular-nums {
     font-variant-numeric: tabular-nums;
+  }
+
+  details > summary {
+    list-style: none;
+  }
+
+  details > summary::-webkit-details-marker {
+    display: none;
   }
 }

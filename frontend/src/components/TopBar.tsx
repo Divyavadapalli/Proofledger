@@ -12,11 +12,24 @@ import { useLedger } from "../state/ledgerStore";
 import { EpistemicBadge } from "./EpistemicBadge";
 
 export type WorkbenchView =
+  | "home"
+  | "transactions"
+  | "evidence"
+  | "activity"
   | "upload"
   | "overview"
   | "reconciliation"
   | "discrepancies"
   | "review";
+
+function normalizePrimaryView(view: WorkbenchView): "home" | "transactions" | "evidence" | "activity" {
+  if (view === "upload" || view === "home") return "home";
+  if (view === "overview" || view === "reconciliation" || view === "discrepancies" || view === "transactions") {
+    return "transactions";
+  }
+  if (view === "review" || view === "evidence") return "evidence";
+  return "activity";
+}
 
 export interface TopBarProps {
   activeView: WorkbenchView;
@@ -56,26 +69,32 @@ export function TopBar({ activeView, onSelectView }: TopBarProps) {
     onSelectView("upload");
   };
 
+  const activePrimary = normalizePrimaryView(activeView);
+
   const navItems: {
     id: WorkbenchView;
     label: string;
     disabled: boolean;
     countBadge?: number;
   }[] = [
-    { id: "upload", label: "1. Upload", disabled: false },
-    { id: "overview", label: "2. Overview", disabled: !hasLoadedEvidence },
-    { id: "reconciliation", label: "3. Reconciliation", disabled: !hasLoadedEvidence },
+    { id: "home", label: "Home", disabled: false },
     {
-      id: "discrepancies",
-      label: "4. Discrepancies",
+      id: "transactions",
+      label: "Transactions",
       disabled: !hasLoadedEvidence,
-      countBadge: hasLoadedEvidence ? totalDiscrepancies : undefined,
+      countBadge: hasLoadedEvidence ? evidenceGraph.summary.transaction_count : undefined,
     },
     {
-      id: "review",
-      label: "5. Human Review",
+      id: "evidence",
+      label: "Evidence",
       disabled: reviewQueue === null,
       countBadge: reviewQueue ? pendingReviewCount : undefined,
+    },
+    {
+      id: "activity",
+      label: "Activity",
+      disabled: !hasUnsavedSessionData && reviewQueue === null,
+      countBadge: hasUnsavedReviewHistory ? reviewQueue?.summary.total_decision_count : undefined,
     },
   ];
 
@@ -96,7 +115,7 @@ export function TopBar({ activeView, onSelectView }: TopBarProps) {
                 ProofLedger
               </span>
               <span className="block text-[11px] text-slate-500">
-                Evidence Reconciliation Workbench
+                Dispute Intelligence
               </span>
             </div>
           </div>
@@ -108,9 +127,14 @@ export function TopBar({ activeView, onSelectView }: TopBarProps) {
                 type="button"
                 disabled={item.disabled}
                 onClick={() => onSelectView(item.id)}
-                aria-current={activeView === item.id ? "page" : undefined}
-                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-slate-900 ${
-                  activeView === item.id
+                aria-current={activePrimary === item.id ? "page" : undefined}
+                title={
+                  item.id === "transactions" && hasLoadedEvidence
+                    ? `${totalDiscrepancies} discrepancy item(s) across transactions`
+                    : undefined
+                }
+                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-slate-900 ${
+                  activePrimary === item.id
                     ? "bg-slate-900 text-white"
                     : item.disabled
                       ? "cursor-not-allowed text-slate-400"
@@ -121,7 +145,7 @@ export function TopBar({ activeView, onSelectView }: TopBarProps) {
                 {item.countBadge !== undefined && (
                   <span
                     className={`rounded-full px-1.5 py-0.25 font-mono text-[10px] tabular-nums ${
-                      activeView === item.id
+                      activePrimary === item.id
                         ? "bg-white/20 text-white"
                         : "bg-stone-200 text-slate-800"
                     }`}

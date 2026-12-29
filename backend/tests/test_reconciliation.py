@@ -1100,3 +1100,4 @@ def test_global_duplicate_utr_across_matched_and_unmatched_evidence() -> None:
     assert finding.duplicate_occurrences[0].transaction_id is None
     assert {p.document_id for p in finding.provenance} == {"bundle_1:doc_2", "bundle_2:doc_1"}
     assert any(d.category == DiscrepancyCategory.DUPLICATE_PAYMENT_UTR for d in unres.discrepancies)
+

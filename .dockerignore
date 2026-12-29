@@ -1,0 +1,56 @@
+# Version control & agent metadata
+.git
+.gitignore
+.agents
+
+# Environment variables, secrets & local credentials
+.env
+.env.*
+**/.env
+**/.env.*
+*.pem
+*.key
+*credentials*.json
+service-account*.json
+
+# Python virtual environments & caches
+.venv
+venv
+ENV
+env
+**/.venv
+**/__pycache__
+**/*.py[cod]
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.coverage
+htmlcov
+*.egg-info
+
+# Node.js / frontend build artefacts
+node_modules
+**/node_modules
+dist
+**/dist
+.vite
+.turbo
+.cache
+coverage
+*.tsbuildinfo
+
+# Logs, temp files & editor metadata
+logs
+*.log
+tmp
+temp
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+
+# Tests & docs not needed in runtime images
+tests
+backend/tests
+docs
+*.md

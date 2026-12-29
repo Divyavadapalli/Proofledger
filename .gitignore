@@ -62,3 +62,10 @@ temp/
 *.swo
 .DS_Store
 Thumbs.db
+
+# Local AI development tools
+.agents/
+skills-lock.json
+
+# Internal security audit, not for public repository
+docs/final_predeployment_audit.md

@@ -26,6 +26,7 @@ class Settings(BaseSettings):
     host: str = "127.0.0.1"
     port: int = 8000
     log_level: str = "INFO"
+    cors_origins: str = ""  # Comma-separated allowed origins (PROOFLEDGER_CORS_ORIGINS)
 
     max_upload_size_bytes: int = 15 * 1024 * 1024  # 15 MB
     max_pages_per_pdf: int = Field(default=30, ge=1)
@@ -49,6 +50,15 @@ class Settings(BaseSettings):
         extra="ignore",
         populate_by_name=True,
     )
+
+
+    def get_cors_origins(self) -> list[str]:
+        """Return normalized list of explicitly configured CORS origins."""
+        return [
+            origin.strip().rstrip("/")
+            for origin in self.cors_origins.split(",")
+            if origin.strip()
+        ]
 
 
 @lru_cache

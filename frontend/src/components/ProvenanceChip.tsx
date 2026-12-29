@@ -27,8 +27,8 @@ export function ProvenanceChip({ provenance, label, compact = false }: Provenanc
   const displayLabel =
     label ??
     (compact
-      ? `${provenance.original_document_id} · ${pagesText}`
-      : `${provenance.source_filename} · ${provenance.original_document_id} · ${pagesText}`);
+      ? `${pagesText} · ${provenance.original_document_id}`
+      : `${provenance.source_filename} · ${pagesText}`);
 
   const fieldHint =
     !compact && provenance.field_path && provenance.field_path !== "document"
@@ -47,15 +47,17 @@ export function ProvenanceChip({ provenance, label, compact = false }: Provenanc
       }
       title={`Inspect provenance: ${provenance.document_id} (${provenance.source_filename}, ${pagesText}, ${provenance.field_path})`}
       aria-label={`Inspect source provenance for ${provenance.document_id}, ${pagesText}, ${provenance.field_path}`}
-      className="inline-flex max-w-full items-center gap-1.5 rounded-md border border-stone-200 bg-stone-50 px-2 py-0.5 text-left text-[11px] font-medium text-slate-700 transition-colors hover:border-slate-400 hover:bg-white hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-slate-900"
+      className="inline-flex max-w-full items-center gap-1.5 rounded-md border border-stone-200/90 bg-white px-2 py-0.5 text-left text-[11px] font-medium text-slate-600 transition-colors hover:border-slate-300 hover:bg-stone-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-slate-900"
     >
       <span
         aria-hidden="true"
-        className="inline-block h-1.5 w-1.5 shrink-0 rounded-xs bg-slate-500"
+        className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-slate-400"
       />
-      <span className="truncate font-mono">{displayLabel}</span>
+      <span className="truncate tabular-nums">{displayLabel}</span>
       {fieldHint && (
-        <span className="hidden truncate text-slate-500 sm:inline">· {fieldHint}</span>
+        <span className="hidden truncate font-mono text-[10px] text-slate-400 sm:inline">
+          · {fieldHint}
+        </span>
       )}
     </button>
   );

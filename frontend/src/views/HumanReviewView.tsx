@@ -184,14 +184,19 @@ export function HumanReviewView({ onOpenReconciliation }: HumanReviewViewProps) 
         </dl>
 
         {(matchingStateFingerprint || reviewStateFingerprint) && (
-          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[10px] text-slate-500">
-            {matchingStateFingerprint && (
-              <span>Base Matching Fingerprint: {matchingStateFingerprint.slice(0, 26)}&hellip;</span>
-            )}
-            {reviewStateFingerprint && (
-              <span>Review State Fingerprint: {reviewStateFingerprint.slice(0, 26)}&hellip;</span>
-            )}
-          </div>
+          <details className="mt-3 rounded-md border border-stone-200/80 bg-stone-50/70 px-3 py-2 text-[11px] text-slate-600">
+            <summary className="cursor-pointer font-medium text-slate-600 hover:text-slate-900">
+              Audit &amp; technical metadata (state fingerprints)
+            </summary>
+            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 border-t border-stone-200/60 pt-2 font-mono text-[10px] text-slate-500">
+              {matchingStateFingerprint && (
+                <span>Base Matching Fingerprint: {matchingStateFingerprint.slice(0, 26)}&hellip;</span>
+              )}
+              {reviewStateFingerprint && (
+                <span>Review State Fingerprint: {reviewStateFingerprint.slice(0, 26)}&hellip;</span>
+              )}
+            </div>
+          </details>
         )}
       </section>
 
@@ -297,21 +302,26 @@ export function HumanReviewView({ onOpenReconciliation }: HumanReviewViewProps) 
                       <div className="flex flex-wrap items-center gap-2">
                         <EpistemicBadge state="candidate_unconfirmed" />
                         <EpistemicBadge label={humanize(cand.match_rule)} tone="neutral" />
-                        <span className="font-mono text-[11px] text-slate-500">
-                          {cand.candidate_id}
-                        </span>
                       </div>
                       <h4 className="mt-2 text-sm font-semibold text-slate-900">
-                        {humanize(cand.source_document_type)} (
-                        <span className="font-mono">{cand.source_original_document_id}</span>, p.
-                        {cand.source_pages.join(",")}) &rarr;{" "}
+                        {humanize(cand.source_document_type)}{" "}
+                        <span className="font-normal text-slate-500">
+                          (p.{cand.source_pages.join(",")})
+                        </span>{" "}
+                        &rarr;{" "}
                         {cand.target_type === "transaction" ? "Transaction " : "Document "}
                         <span className="font-mono">{cand.target_id}</span>
                       </h4>
-                      <p className="mt-0.5 font-mono text-[11px] text-slate-500">
-                        Source: {cand.source_bundle_id} · {cand.source_filename} · Target docs:{" "}
-                        {cand.target_document_ids.join(", ")}
-                      </p>
+                      <details className="mt-1 text-[11px] text-slate-500">
+                        <summary className="cursor-pointer hover:text-slate-800">
+                          Technical identifiers
+                        </summary>
+                        <p className="mt-1 font-mono text-[10px] text-slate-500">
+                          {cand.candidate_id} · Source: {cand.source_bundle_id} ·{" "}
+                          {cand.source_filename} ({cand.source_original_document_id}) · Target docs:{" "}
+                          {cand.target_document_ids.join(", ")}
+                        </p>
+                      </details>
                     </div>
 
                     <div className="flex flex-wrap gap-1">

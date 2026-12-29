@@ -1,6 +1,6 @@
 # ProofLedger — End-to-End Architecture Explanation
 
-> **Prepared for:** Gemini 4 Sprints, Hyderabad Edition (27 December 2026)
+> **Prepared for:** Gemini 4 Sprints, Hyderabad Edition (27 December 2026)  
 > **Scope:** Strictly describes the **implemented v1.0 MVP** in `/home/antigravity/proofledger`, verified directly against source code. Proposed future capabilities are explicitly labelled as **Future / Not Yet Implemented**.
 
 ---
@@ -291,3 +291,4 @@ Let $N$ = normalized documents in a single stateless request, $R$ = linkable ref
 | PostgreSQL `ReviewDecisionRepository`, OAuth/JWT `get_reviewer_context()`, encrypted PDF object storage | **Proposed Future Work** | Extension points (`Protocol` & FastAPI dependency) defined; **not yet implemented** |
 | Append-only `REVOKE`/`SUPERSEDE` review events & human-audited extraction field overrides | **Proposed Future Work** | **Not yet implemented** |
 | Async extraction job queue, DB-indexed multi-tenant matching, CORS/TLS, real-world MSME scan benchmark, GSTN/bank/Tally connectors | **Proposed Future Work** | **Not yet implemented** |
+

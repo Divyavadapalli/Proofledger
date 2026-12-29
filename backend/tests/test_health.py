@@ -51,3 +51,45 @@ def test_health_endpoint_respects_custom_settings() -> None:
         "version": "0.1.0-test",
         "environment": "testing",
     }
+
+
+def test_cors_disabled_when_unset() -> None:
+    """CORSMiddleware should not emit allow-origin headers when PROOFLEDGER_CORS_ORIGINS is empty."""
+    custom_app = create_app(Settings(_env_file=None, cors_origins=""))
+    custom_client = TestClient(custom_app)
+
+    response = custom_client.get("/health", headers={"Origin": "https://example.run.app"})
+
+    assert response.status_code == 200
+    assert "access-control-allow-origin" not in response.headers
+
+
+def test_cors_allows_only_configured_origins() -> None:
+    """CORSMiddleware should allow only explicitly configured origins."""
+    allowed = "https://proofledger-frontend.example.run.app"
+    custom_app = create_app(Settings(_env_file=None, cors_origins=f" {allowed}/ , "))
+    custom_client = TestClient(custom_app)
+
+    preflight_ok = custom_client.options(
+        "/health",
+        headers={
+            "Origin": allowed,
+            "Access-Control-Request-Method": "GET",
+        },
+    )
+    assert preflight_ok.status_code == 200
+    assert preflight_ok.headers.get("access-control-allow-origin") == allowed
+
+    blocked = custom_client.get("/health", headers={"Origin": "https://evil.example.com"})
+    assert blocked.status_code == 200
+    assert "access-control-allow-origin" not in blocked.headers
+
+
+def test_cors_rejects_wildcard_in_production() -> None:
+    """Wildcard CORS origins must be rejected in production."""
+    try:
+        create_app(Settings(_env_file=None, environment="production", cors_origins="*"))
+    except ValueError as exc:
+        assert "Wildcard CORS" in str(exc)
+    else:
+        raise AssertionError("Expected ValueError for wildcard CORS in production")

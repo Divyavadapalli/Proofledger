@@ -134,34 +134,10 @@ export function ProvenanceDrawer() {
                 <h3 className="text-xs font-semibold tracking-wide text-slate-700 uppercase">
                   Selected Evidence Provenance
                 </h3>
-                {title && <span className="font-mono text-xs text-slate-500">{title}</span>}
+                <span className="text-xs font-medium text-slate-600 tabular-nums">
+                  {filename} · {sourcePages.length > 0 ? `Page ${sourcePages.join(", ")}` : "Page —"}
+                </span>
               </div>
-              <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-xs sm:grid-cols-3">
-                <div>
-                  <dt className="text-slate-500">Bundle ID</dt>
-                  <dd className="font-mono font-medium text-slate-900">{bundleId}</dd>
-                </div>
-                <div>
-                  <dt className="text-slate-500">Unique Doc ID</dt>
-                  <dd className="font-mono font-medium text-slate-900">{documentId}</dd>
-                </div>
-                <div>
-                  <dt className="text-slate-500">Original Doc ID</dt>
-                  <dd className="font-mono font-medium text-slate-900">{originalDocId}</dd>
-                </div>
-                <div>
-                  <dt className="text-slate-500">Source Page(s)</dt>
-                  <dd className="font-mono font-medium text-slate-900 tabular-nums">
-                    {sourcePages.join(", ") || "—"}
-                  </dd>
-                </div>
-                <div className="col-span-2">
-                  <dt className="text-slate-500">Field Path</dt>
-                  <dd className="font-mono font-medium break-all text-slate-900">
-                    {provenance.field_path}
-                  </dd>
-                </div>
-              </dl>
               {provenance.source_text && (
                 <div className="mt-3 rounded-md border border-stone-200 bg-white p-3">
                   <p className="text-[11px] font-medium text-slate-500">Verbatim Source Excerpt</p>
@@ -170,6 +146,43 @@ export function ProvenanceDrawer() {
                   </blockquote>
                 </div>
               )}
+              <details className="mt-3 rounded-md border border-stone-200/80 bg-white/70 px-3 py-2 text-xs">
+                <summary className="cursor-pointer font-medium text-slate-600 hover:text-slate-900">
+                  Technical &amp; audit details
+                </summary>
+                <dl className="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-stone-100 pt-2.5 text-xs sm:grid-cols-3">
+                  <div>
+                    <dt className="text-slate-500">Bundle ID</dt>
+                    <dd className="font-mono font-medium text-slate-900">{bundleId}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-slate-500">Unique Doc ID</dt>
+                    <dd className="font-mono font-medium text-slate-900">{documentId}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-slate-500">Original Doc ID</dt>
+                    <dd className="font-mono font-medium text-slate-900">{originalDocId}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-slate-500">Source Page(s)</dt>
+                    <dd className="font-mono font-medium text-slate-900 tabular-nums">
+                      {sourcePages.join(", ") || "—"}
+                    </dd>
+                  </div>
+                  <div className="col-span-2">
+                    <dt className="text-slate-500">Field Path</dt>
+                    <dd className="font-mono font-medium break-all text-slate-900">
+                      {provenance.field_path}
+                    </dd>
+                  </div>
+                  {title && (
+                    <div className="col-span-2 sm:col-span-3">
+                      <dt className="text-slate-500">Label</dt>
+                      <dd className="font-mono text-slate-700">{title}</dd>
+                    </div>
+                  )}
+                </dl>
+              </details>
             </section>
           )}
 

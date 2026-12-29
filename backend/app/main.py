@@ -1,6 +1,7 @@
 """FastAPI application entry point for ProofLedger."""
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import api_router
 from app.config import Settings, get_settings
@@ -41,6 +42,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         )
 
     application.include_router(api_router)
+
+    cors_origins = app_settings.get_cors_origins()
+    if cors_origins:
+        if app_settings.environment.lower() == "production" and "*" in cors_origins:
+            raise ValueError(
+                "Wildcard CORS origin '*' is not permitted when PROOFLEDGER_ENVIRONMENT=production."
+            )
+        application.add_middleware(
+            CORSMiddleware,
+            allow_origins=cors_origins,
+            allow_credentials=False,
+            allow_methods=["GET", "POST", "OPTIONS"],
+            allow_headers=["Content-Type", "Accept"],
+        )
+
     if settings is not None:
         application.dependency_overrides[get_settings] = lambda: app_settings
     return application
