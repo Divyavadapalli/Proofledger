@@ -4,10 +4,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile, status
 from fastapi.concurrency import run_in_threadpool
 
 from app.config import Settings, get_settings
+from app.api.legacy_mode import allow_stateless_workflow
+from app.api.limits import admit_extraction, release_extraction
 from app.models.documents import DocumentExtractionResponse
 from app.services.gemini_service import (
     GeminiAuthenticationError,
@@ -21,7 +23,11 @@ from app.services.gemini_service import (
 )
 from app.utils.pdf_utils import PdfPageLimitError, PdfValidationError, validate_pdf_bytes
 
-router = APIRouter(prefix="/documents", tags=["Documents"])
+router = APIRouter(
+    prefix="/documents",
+    tags=["Documents"],
+    dependencies=[Depends(allow_stateless_workflow)],
+)
 
 ALLOWED_MIME_TYPES = {"application/pdf"}
 READ_CHUNK_SIZE = 1024 * 1024  # 1 MB
@@ -71,6 +77,7 @@ async def extract_document(
     file: UploadFile = File(..., description="PDF document to extract (max 15 MB)."),
     settings: Settings = Depends(get_settings),
     extractor: GeminiDocumentExtractor = Depends(get_gemini_extractor),
+    request: Request = None,
 ) -> DocumentExtractionResponse:
     """Validate an uploaded PDF and return multi-document structured extraction output."""
     raw_filename = (file.filename or "").strip()
@@ -110,12 +117,20 @@ async def extract_document(
             detail=str(exc),
         ) from exc
 
+    client_host = request.client.host if request is not None and request.client else "unknown-client"
+    admit_extraction(
+        f"ip:{id(request.app) if request is not None else 'app'}:{client_host}",
+        settings.extraction_requests_per_minute,
+    )
     try:
-        result = await run_in_threadpool(
-            extractor.extract_documents_from_pdf,
-            pdf_bytes,
-            page_count=page_count,
-        )
+        try:
+            result = await run_in_threadpool(
+                extractor.extract_documents_from_pdf,
+                pdf_bytes,
+                page_count=page_count,
+            )
+        finally:
+            release_extraction()
     except GeminiConfigurationError as exc:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,

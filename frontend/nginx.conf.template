@@ -8,6 +8,12 @@ server {
     add_header X-Content-Type-Options "nosniff" always;
     add_header Referrer-Policy "strict-origin-when-cross-origin" always;
 
+    # Never fall through /api/* to index.html; fail loudly as JSON if misconfigured.
+    location /api/ {
+        default_type application/json;
+        return 503 '{"detail":"API proxy is not configured on this static frontend container. Rebuild with VITE_API_BASE_URL pointing to the ProofLedger backend URL."}';
+    }
+
     location / {
         try_files $uri $uri/ /index.html;
     }

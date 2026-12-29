@@ -1,10 +1,14 @@
 """FastAPI application entry point for ProofLedger."""
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
 
 from app.api import api_router
 from app.config import Settings, get_settings
+from app.db.session import get_optional_db_session
 from app.models import HealthResponse, WelcomeResponse
 
 
@@ -41,6 +45,33 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             environment=app_settings.environment,
         )
 
+    @application.get("/ready", tags=["Health"])
+    def readiness_check(
+        settings: Settings = Depends(get_settings),
+        db: Session | None = Depends(get_optional_db_session),
+    ) -> dict[str, str]:
+        """Check database readiness when persistence is enabled."""
+        if settings.persistence_enabled:
+            if db is None:
+                raise HTTPException(
+                    status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                    detail="Database is not ready.",
+                )
+            try:
+                db.execute(text("SELECT 1"))
+            except SQLAlchemyError as exc:
+                raise HTTPException(
+                    status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                    detail="Database is not ready.",
+                ) from exc
+            return {"status": "ready", "database": "connected"}
+        if settings.environment.lower() == "production":
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Persistent database is not configured.",
+            )
+        return {"status": "ready", "database": "not_configured"}
+
     application.include_router(api_router)
 
     cors_origins = app_settings.get_cors_origins()
@@ -54,7 +85,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             allow_origins=cors_origins,
             allow_credentials=False,
             allow_methods=["GET", "POST", "OPTIONS"],
-            allow_headers=["Content-Type", "Accept"],
+            allow_headers=["Content-Type", "Accept", "Authorization", "X-Organisation-Id"],
         )
 
     if settings is not None:

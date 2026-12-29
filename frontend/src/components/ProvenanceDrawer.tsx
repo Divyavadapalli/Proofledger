@@ -9,7 +9,7 @@
  *   or an honest notice when inspecting a synthetic JSON fixture without a binary PDF.
  */
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import { useLedger } from "../state/ledgerStore";
 import { EpistemicBadge } from "./EpistemicBadge";
@@ -19,6 +19,55 @@ function humanizeDocType(docType: string): string {
     .split("_")
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(" ");
+}
+
+function PersistentPdfPreview({
+  filename,
+  page,
+}: {
+  filename: string;
+  page: number;
+}) {
+  const { getPersistentPdfUrlForFilename } = useLedger();
+  const [url, setUrl] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError(null);
+    void getPersistentPdfUrlForFilename(filename)
+      .then((signedUrl) => {
+        if (active) setUrl(signedUrl);
+      })
+      .catch((caught: unknown) => {
+        if (active) {
+          setError(caught instanceof Error ? caught.message : "Private PDF preview is unavailable.");
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [filename, getPersistentPdfUrlForFilename]);
+
+  if (loading) {
+    return <div role="status" className="rounded-lg border border-stone-200 bg-stone-50 p-4 text-xs text-slate-600">Requesting a short-lived, organisation-authorised PDF preview...</div>;
+  }
+  if (error) {
+    return <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-xs text-rose-800">{error}</div>;
+  }
+  if (!url) {
+    return <div className="rounded-lg border border-dashed border-stone-300 bg-stone-50 p-4 text-xs text-slate-600">No stored private PDF is associated with <span className="font-mono">{filename}</span>.</div>;
+  }
+  return (
+    <div className="overflow-hidden rounded-lg border border-stone-200 bg-stone-100">
+      <iframe title={`PDF preview for ${filename} page ${page}`} src={`${url}#page=${page}`} className="h-72 w-full bg-white" />
+    </div>
+  );
 }
 
 export function ProvenanceDrawer() {
@@ -211,6 +260,8 @@ export function ProvenanceDrawer() {
                   className="h-72 w-full bg-white"
                 />
               </div>
+            ) : dataSourceMode !== "demo_fixture" ? (
+              <PersistentPdfPreview filename={filename} page={primaryPage} />
             ) : (
               <div className="rounded-lg border border-dashed border-stone-300 bg-stone-50 p-4 text-xs text-slate-600">
                 {dataSourceMode === "demo_fixture" ? (
@@ -224,10 +275,7 @@ export function ProvenanceDrawer() {
                   </p>
                 ) : (
                   <p>
-                    In-browser PDF preview is unavailable for{" "}
-                    <span className="font-mono">{filename}</span> because the binary file is not
-                    held in current browser memory. The backend never permanently stores uploaded
-                    PDFs.
+                    Demo extraction has no associated source PDF. Only extracted evidence is available.
                   </p>
                 )}
               </div>

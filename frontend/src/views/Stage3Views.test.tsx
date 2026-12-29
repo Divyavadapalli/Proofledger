@@ -1104,8 +1104,8 @@ describe("Stage 3 Views & Human Review Integration", () => {
       name: "Confirmed transaction reconciliation",
     });
     expect(within(confirmedRec).getByText("DFC/DC/26-091")).toBeTruthy();
-    expect(within(confirmedRec).getByText(/Dispatched: 2000/i)).toBeTruthy();
-    expect(within(confirmedRec).getByText(/Received: 1850/i)).toBeTruthy();
+    expect(within(confirmedRec).getByText(/Dispatched: 2,000/i)).toBeTruthy();
+    expect(within(confirmedRec).getByText(/Received: 1,850/i)).toBeTruthy();
   });
 
   it("handles HTTP 409 stale-state conflicts gracefully and reloads queue against original baseMatchingResponse", async () => {

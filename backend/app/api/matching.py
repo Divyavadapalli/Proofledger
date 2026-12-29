@@ -5,11 +5,16 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException
 
 from app.models.documents import DocumentExtractionResponse
+from app.api.legacy_mode import allow_stateless_workflow
 from app.models.matching import MatchingRequest, MatchingResponse
 from app.services.matching_service import CrossDocumentMatcher
 from app.services.normalisation_service import NormalisationError
 
-router = APIRouter(prefix="/documents", tags=["Matching"])
+router = APIRouter(
+    prefix="/documents",
+    tags=["Matching"],
+    dependencies=[Depends(allow_stateless_workflow)],
+)
 
 
 def get_cross_document_matcher() -> CrossDocumentMatcher:

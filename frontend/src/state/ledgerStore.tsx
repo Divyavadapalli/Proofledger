@@ -27,8 +27,12 @@ import {
 
 import {
   defaultApiClient,
+  hasPersistentApiContext,
   ProofLedgerApiError,
+  setApiTransactionId,
   type ProofLedgerApiClient,
+  type PersistentTransaction,
+  type TransactionSummary,
 } from "../api/client";
 import {
   SYNTHETIC_CASE_2_FIXTURE,
@@ -85,8 +89,24 @@ export interface ProvenanceInspectionTarget {
 }
 
 export interface LedgerState {
-  isStatelessSession: true;
+  isStatelessSession: boolean;
   statelessNotice: string;
+  transactionId: string | null;
+  savedTransactions: TransactionSummary[];
+  isLoadingSavedTransactions: boolean;
+  transactionRestoreError: string | null;
+  documentIdsByFilename: Record<string, string>;
+  auditEvents: {
+    id: string;
+    actor_user_id: string;
+    organisation_id: string;
+    action: string;
+    resource: Record<string, unknown>;
+    timestamp: string;
+    metadata: Record<string, unknown>;
+  }[];
+  isLoadingAuditEvents: boolean;
+  auditError: string | null;
   backendHealthStatus: BackendHealthStatus;
   backendHealth: HealthResponse | null;
   backendHealthError: string | null;
@@ -132,16 +152,31 @@ export interface LedgerContextValue extends LedgerState {
   loadDemoFixture: (fixture?: DemoFixtureDescriptor) => Promise<void>;
   submitReviewDecision: (decision: ReviewDecisionInput) => Promise<boolean>;
   reloadReviewQueue: () => Promise<void>;
+  refreshSavedTransactions: () => Promise<void>;
+  refreshAuditEvents: () => Promise<void>;
+  restoreTransaction: (transactionId: string) => Promise<void>;
   inspectProvenance: (target: ProvenanceInspectionTarget | null) => void;
   getPdfObjectUrlForFilename: (filename: string) => string | null;
+  getPersistentPdfUrlForFilename: (filename: string) => Promise<string | null>;
   clearReviewError: () => void;
   resetSession: () => void;
 }
 
 function createInitialState(): LedgerState {
+  const isStatelessSession = !hasPersistentApiContext();
   return {
-    isStatelessSession: true,
-    statelessNotice: STATELESS_SESSION_NOTICE,
+    isStatelessSession,
+    statelessNotice: isStatelessSession
+      ? STATELESS_SESSION_NOTICE
+      : "Organisation data is saved securely and can be reopened from transaction history.",
+    transactionId: null,
+    savedTransactions: [],
+    isLoadingSavedTransactions: false,
+    transactionRestoreError: null,
+    documentIdsByFilename: {},
+    auditEvents: [],
+    isLoadingAuditEvents: false,
+    auditError: null,
     backendHealthStatus: "checking",
     backendHealth: null,
     backendHealthError: null,
@@ -249,7 +284,7 @@ export function LedgerProvider({
     state.decisionHistory.length > 0;
 
   useEffect(() => {
-    if (!hasUnsavedSessionData || typeof window === "undefined") {
+    if (!state.isStatelessSession || !hasUnsavedSessionData || typeof window === "undefined") {
       return;
     }
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {
@@ -258,7 +293,7 @@ export function LedgerProvider({
     };
     window.addEventListener("beforeunload", handleBeforeUnload);
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
-  }, [hasUnsavedSessionData]);
+  }, [hasUnsavedSessionData, state.isStatelessSession]);
 
   const checkBackendHealth = useCallback(async (): Promise<HealthResponse | null> => {
     setState((prev) => ({
@@ -387,6 +422,37 @@ export function LedgerProvider({
         return;
       }
 
+      setApiTransactionId(null);
+      let transactionId: string | null = null;
+      if (hasPersistentApiContext()) {
+        if (!apiClient.createTransaction) {
+          setState((prev) => ({
+            ...prev,
+            pipelineStage: "error",
+            pipelineError: "Persistent transaction creation is unavailable in this API client.",
+            pipelineErrorStatus: null,
+          }));
+          return;
+        }
+        try {
+          const transaction = await apiClient.createTransaction({
+            title: files.length === 1 ? files[0]!.name : `${files.length} uploaded documents`,
+            source_mode: "live_upload",
+          });
+          transactionId = transaction.id;
+          setApiTransactionId(transaction.id);
+        } catch (error) {
+          const { message, status } = formatError(error);
+          setState((prev) => ({
+            ...prev,
+            pipelineStage: "error",
+            pipelineError: message,
+            pipelineErrorStatus: status,
+          }));
+          return;
+        }
+      }
+
       revokeAllFileUrls(stateRef.current.uploadedFiles);
 
       const initialItems: UploadedPdfItem[] = files.map((file) => {
@@ -407,6 +473,24 @@ export function LedgerProvider({
 
       setState((prev) => ({
         ...prev,
+        isStatelessSession: !transactionId,
+        statelessNotice: transactionId
+          ? "Organisation data is saved securely and can be reopened from transaction history."
+          : STATELESS_SESSION_NOTICE,
+        transactionId,
+        documentIdsByFilename: {},
+        savedTransactions: transactionId
+          ? [
+              {
+                id: transactionId,
+                title: files.length === 1 ? files[0]!.name : `${files.length} uploaded documents`,
+                source_mode: "live_upload",
+                created_at: new Date().toISOString(),
+                updated_at: new Date().toISOString(),
+              },
+              ...prev.savedTransactions.filter((item) => item.id !== transactionId),
+            ]
+          : prev.savedTransactions,
         dataSourceMode: "live_upload",
         activeFixtureLabel: null,
         uploadedFiles: initialItems,
@@ -601,6 +685,9 @@ export function LedgerProvider({
       .filter((item) => item.status === "succeeded" && item.extraction !== null)
       .map((item) => item.extraction!);
     if (succeededBundles.length === 0) {
+      succeededBundles.push(...stateRef.current.extractionBundles);
+    }
+    if (succeededBundles.length === 0) {
       return;
     }
     await runDeterministicPipeline(succeededBundles, "live_upload", null);
@@ -609,14 +696,147 @@ export function LedgerProvider({
   const loadDemoFixture = useCallback(
     async (fixture: DemoFixtureDescriptor = SYNTHETIC_CASE_2_FIXTURE) => {
       revokeAllFileUrls(stateRef.current.uploadedFiles);
+      setApiTransactionId(null);
+      let transactionId: string | null = null;
+      if (hasPersistentApiContext()) {
+        if (!apiClient.createTransaction || !apiClient.saveDemoFixture) {
+          setState((prev) => ({
+            ...prev,
+            pipelineStage: "error",
+            pipelineError: "Persistent demo fixture support is unavailable in this API client.",
+            pipelineErrorStatus: null,
+          }));
+          return;
+        }
+        try {
+          const transaction = await apiClient.createTransaction({
+            title: fixture.label,
+            source_mode: "demo_fixture",
+          });
+          transactionId = transaction.id;
+          setApiTransactionId(transaction.id);
+          await apiClient.saveDemoFixture(fixture.extraction);
+        } catch (error) {
+          const { message, status } = formatError(error);
+          setState((prev) => ({
+            ...prev,
+            pipelineStage: "error",
+            pipelineError: message,
+            pipelineErrorStatus: status,
+          }));
+          return;
+        }
+      }
       setState((prev) => ({
         ...prev,
+        isStatelessSession: !transactionId,
+        statelessNotice: transactionId
+          ? "Synthetic fixture results are saved in this organisation workspace."
+          : STATELESS_SESSION_NOTICE,
+        transactionId,
+        savedTransactions: transactionId
+          ? [
+              {
+                id: transactionId,
+                title: fixture.label,
+                source_mode: "demo_fixture",
+                created_at: new Date().toISOString(),
+                updated_at: new Date().toISOString(),
+              },
+              ...prev.savedTransactions.filter((item) => item.id !== transactionId),
+            ]
+          : prev.savedTransactions,
         uploadedFiles: [],
         inspectedProvenance: null,
       }));
       await runDeterministicPipeline([fixture.extraction], "demo_fixture", fixture.label);
     },
-    [revokeAllFileUrls, runDeterministicPipeline],
+    [apiClient, revokeAllFileUrls, runDeterministicPipeline],
+  );
+
+  const refreshSavedTransactions = useCallback(async () => {
+    if (!apiClient.listTransactions || !hasPersistentApiContext()) return;
+    setState((prev) => ({ ...prev, isLoadingSavedTransactions: true, transactionRestoreError: null }));
+    try {
+      const savedTransactions = await apiClient.listTransactions();
+      setState((prev) => ({ ...prev, savedTransactions, isLoadingSavedTransactions: false }));
+    } catch (error) {
+      const { message } = formatError(error);
+      setState((prev) => ({
+        ...prev,
+        isLoadingSavedTransactions: false,
+        transactionRestoreError: message,
+      }));
+    }
+  }, [apiClient]);
+
+  const refreshAuditEvents = useCallback(async () => {
+    if (!apiClient.listAuditEvents || !hasPersistentApiContext()) return;
+    setState((prev) => ({ ...prev, isLoadingAuditEvents: true, auditError: null }));
+    try {
+      const auditEvents = await apiClient.listAuditEvents();
+      setState((prev) => ({ ...prev, auditEvents, isLoadingAuditEvents: false }));
+    } catch (error) {
+      const { message } = formatError(error);
+      setState((prev) => ({ ...prev, isLoadingAuditEvents: false, auditError: message }));
+    }
+  }, [apiClient]);
+
+  const restoreTransaction = useCallback(
+    async (transactionId: string) => {
+      if (!apiClient.getTransaction) return;
+      setApiTransactionId(transactionId);
+      setState((prev) => ({
+        ...prev,
+        transactionId,
+        transactionRestoreError: null,
+        pipelineStage: "loading_review_queue",
+      }));
+      try {
+        const transaction: PersistentTransaction = await apiClient.getTransaction(transactionId);
+        let queue: ReviewQueueResponse | null = null;
+        if (transaction.base_matching) {
+          queue = await apiClient.getReviewQueue({
+            matching_response: transaction.base_matching,
+            existing_decisions: transaction.decision_history,
+          });
+        }
+        setState((prev) => ({
+          ...prev,
+          isStatelessSession: false,
+          statelessNotice: "Organisation data is saved securely and can be reopened from transaction history.",
+          transactionId,
+          documentIdsByFilename: Object.fromEntries(
+            transaction.documents.map((document) => [document.filename, document.id]),
+          ),
+          extractionBundles: transaction.extractions,
+          baseMatchingResponse: transaction.base_matching,
+          updatedMatchingResponse: transaction.matching,
+          evidenceGraph: transaction.evidence_graph,
+          reconciliationReport: transaction.reconciliation_report,
+          reviewQueue: queue,
+          decisionHistory: queue?.decision_history ?? transaction.decision_history,
+          matchingStateFingerprint: queue?.matching_state_fingerprint ?? null,
+          reviewStateFingerprint: queue?.review_state_fingerprint ?? null,
+          uploadedFiles: [],
+          dataSourceMode: transaction.source_mode,
+          activeFixtureLabel: transaction.source_mode === "demo_fixture" ? transaction.title : null,
+          pipelineStage: transaction.base_matching ? "ready" : "idle",
+          pipelineError: null,
+          pipelineErrorStatus: null,
+          inspectedProvenance: null,
+          transactionRestoreError: null,
+        }));
+      } catch (error) {
+        const { message } = formatError(error);
+        setState((prev) => ({
+          ...prev,
+          pipelineStage: "error",
+          transactionRestoreError: message,
+        }));
+      }
+    },
+    [apiClient],
   );
 
   const submitReviewDecision = useCallback(
@@ -737,6 +957,13 @@ export function LedgerProvider({
     return found?.objectUrl ?? null;
   }, []);
 
+  const getPersistentPdfUrlForFilename = useCallback(async (filename: string): Promise<string | null> => {
+    const documentId = stateRef.current.documentIdsByFilename[filename];
+    if (!documentId || !apiClient.getDocumentSignedUrl) return null;
+    const signed = await apiClient.getDocumentSignedUrl(documentId);
+    return signed.url;
+  }, [apiClient]);
+
   const clearReviewError = useCallback(() => {
     setState((prev) => ({
       ...prev,
@@ -748,6 +975,7 @@ export function LedgerProvider({
 
   const resetSession = useCallback(() => {
     revokeAllFileUrls(stateRef.current.uploadedFiles);
+    setApiTransactionId(null);
     setState((prev) => ({
       ...createInitialState(),
       backendHealthStatus: prev.backendHealthStatus,
@@ -768,8 +996,12 @@ export function LedgerProvider({
       loadDemoFixture,
       submitReviewDecision,
       reloadReviewQueue,
+      refreshSavedTransactions,
+      refreshAuditEvents,
+      restoreTransaction,
       inspectProvenance,
       getPdfObjectUrlForFilename,
+      getPersistentPdfUrlForFilename,
       clearReviewError,
       resetSession,
     }),
@@ -784,8 +1016,12 @@ export function LedgerProvider({
       loadDemoFixture,
       submitReviewDecision,
       reloadReviewQueue,
+      refreshSavedTransactions,
+      refreshAuditEvents,
+      restoreTransaction,
       inspectProvenance,
       getPdfObjectUrlForFilename,
+      getPersistentPdfUrlForFilename,
       clearReviewError,
       resetSession,
     ],

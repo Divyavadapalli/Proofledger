@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException
 
+from app.api.legacy_mode import allow_stateless_workflow
 from app.models.evidence_graph import TransactionEvidenceGraph
 from app.models.reconciliation import ReconciliationReport
 from app.services.reconciliation_service import (
@@ -11,7 +12,11 @@ from app.services.reconciliation_service import (
     ReconciliationError,
 )
 
-router = APIRouter(prefix="/documents", tags=["Reconciliation"])
+router = APIRouter(
+    prefix="/documents",
+    tags=["Reconciliation"],
+    dependencies=[Depends(allow_stateless_workflow)],
+)
 
 
 def get_reconciliation_engine() -> EvidenceReconciliationEngine:

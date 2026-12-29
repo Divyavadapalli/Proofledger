@@ -1,6 +1,10 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { createProofLedgerApiClient, ProofLedgerApiError } from "./client";
+import {
+  createProofLedgerApiClient,
+  ProofLedgerApiError,
+  setApiSessionContext,
+} from "./client";
 import { SYNTHETIC_CASE_2_EXTRACTION } from "../fixtures/syntheticCase2";
 import type {
   MatchingResponse,
@@ -18,6 +22,34 @@ function jsonResponse(body: unknown, status = 200): Response {
 }
 
 describe("ProofLedgerApiClient", () => {
+  afterEach(() => {
+    setApiSessionContext({ idToken: null, organisationId: null, transactionId: null });
+  });
+
+  it("sends Firebase and organisation context to persistent transaction routes", async () => {
+    setApiSessionContext({
+      idToken: "firebase-token",
+      organisationId: "org-123",
+      transactionId: "txn-456",
+    });
+    const mockFetch = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(jsonResponse(SYNTHETIC_CASE_2_EXTRACTION))
+      .mockResolvedValueOnce(jsonResponse({ schema_version: "1.0" }));
+    const client = createProofLedgerApiClient({ baseUrl: "https://api.example", fetchImpl: mockFetch });
+    const file = new File(["%PDF-1.4"], "sample.pdf", { type: "application/pdf" });
+
+    await client.extractDocument(file);
+    await client.matchDocuments([SYNTHETIC_CASE_2_EXTRACTION]);
+
+    expect(mockFetch.mock.calls[0]?.[0]).toBe(
+      "https://api.example/transactions/txn-456/documents/extract",
+    );
+    const extractionHeaders = new Headers(mockFetch.mock.calls[0]?.[1]?.headers);
+    expect(extractionHeaders.get("Authorization")).toBe("Bearer firebase-token");
+    expect(extractionHeaders.get("X-Organisation-Id")).toBe("org-123");
+    expect(mockFetch.mock.calls[1]?.[0]).toBe("https://api.example/transactions/txn-456/match");
+  });
+
   it("calls GET /health through /api base URL", async () => {
     const mockFetch = vi.fn<typeof fetch>().mockResolvedValueOnce(
       jsonResponse({
@@ -204,6 +236,90 @@ describe("ProofLedgerApiClient", () => {
     await expect(client.checkHealth()).rejects.toMatchObject({
       status: null,
       kind: "network",
+    });
+  });
+
+  it("rejects missing or relative /api baseUrl in production mode before calling network", async () => {
+    const mockFetch = vi.fn<typeof fetch>();
+
+    const relativeClient = createProofLedgerApiClient({
+      baseUrl: "/api",
+      isProduction: true,
+      fetchImpl: mockFetch,
+    });
+    await expect(relativeClient.checkHealth()).rejects.toMatchObject({
+      status: null,
+      kind: "bad_request",
+      detail: expect.stringContaining("VITE_API_BASE_URL"),
+    });
+
+    const invalidClient = createProofLedgerApiClient({
+      baseUrl: "not-a-url",
+      isProduction: true,
+      fetchImpl: mockFetch,
+    });
+    await expect(invalidClient.checkHealth()).rejects.toMatchObject({
+      status: null,
+      kind: "bad_request",
+    });
+
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+
+  it("rejects HTML SPA fallback responses instead of returning HTML as JSON", async () => {
+    const mockFetch = vi.fn<typeof fetch>().mockResolvedValueOnce(
+      new Response("<!doctype html><html><body>ProofLedger</body></html>", {
+        status: 200,
+        headers: { "Content-Type": "text/html; charset=utf-8" },
+      }),
+    );
+
+    const client = createProofLedgerApiClient({
+      baseUrl: "https://proofledger-backend.example.run.app",
+      isProduction: true,
+      fetchImpl: mockFetch,
+    });
+
+    await expect(client.checkHealth()).rejects.toMatchObject({
+      status: 200,
+      kind: "upstream_error",
+      detail: expect.stringContaining("Expected JSON"),
+    });
+    expect(mockFetch).toHaveBeenCalledWith(
+      "https://proofledger-backend.example.run.app/health",
+      expect.objectContaining({ method: "GET" }),
+    );
+  });
+
+  it("classifies HTTP 429 as rate_limited and enforces request timeouts", async () => {
+    const mockFetch = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(
+        jsonResponse({ detail: "Gemini API rate limit exceeded. Please try again later." }, 429),
+      )
+      .mockImplementationOnce((_url, init) => {
+        return new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener("abort", () => {
+            reject(new DOMException("The operation was aborted.", "AbortError"));
+          });
+        });
+      });
+
+    const client = createProofLedgerApiClient({
+      baseUrl: "/api",
+      defaultTimeoutMs: 25,
+      fetchImpl: mockFetch,
+    });
+
+    const pdf = new File(["%PDF-1.4"], "case.pdf", { type: "application/pdf" });
+    await expect(client.extractDocument(pdf)).rejects.toMatchObject({
+      status: 429,
+      kind: "rate_limited",
+    });
+
+    await expect(client.checkHealth()).rejects.toMatchObject({
+      status: null,
+      kind: "timeout",
     });
   });
 });

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException
 
+from app.api.legacy_mode import allow_stateless_workflow
 from app.models.review import (
     ReviewDecisionRequest,
     ReviewDecisionResponse,
@@ -24,7 +25,11 @@ from app.services.review_service import (
     StaleReviewStateError,
 )
 
-router = APIRouter(prefix="/documents/review", tags=["Human Review"])
+router = APIRouter(
+    prefix="/documents/review",
+    tags=["Human Review"],
+    dependencies=[Depends(allow_stateless_workflow)],
+)
 
 
 def get_review_service() -> EvidenceReviewService:

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
+import { AuthWorkspace } from "./auth/AuthWorkspace";
 import { ProvenanceDrawer } from "./components/ProvenanceDrawer";
 import { TopBar, type WorkbenchView } from "./components/TopBar";
 import { LedgerProvider, useLedger } from "./state/ledgerStore";
@@ -38,11 +39,42 @@ function parseHash(): { dest: PrimaryDest; subTab: TransactionSubTab } {
 }
 
 function ProofLedgerWorkbench() {
-  const { pipelineStage, statelessNotice, reconciliationReport, reviewQueue } = useLedger();
+  const {
+    pipelineStage,
+    statelessNotice,
+    isStatelessSession,
+    reconciliationReport,
+    reviewQueue,
+    transactionId,
+    savedTransactions,
+    isLoadingSavedTransactions,
+    transactionRestoreError,
+    refreshSavedTransactions,
+    refreshAuditEvents,
+    restoreTransaction,
+    resetSession,
+  } = useLedger();
   const initial = parseHash();
   const [activeDest, setActiveDest] = useState<PrimaryDest>(initial.dest);
   const [txnSubTab, setTxnSubTab] = useState<TransactionSubTab>(initial.subTab);
   const prevStageRef = useRef(pipelineStage);
+  const attemptedAutoRestoreRef = useRef(false);
+
+  useEffect(() => {
+    void refreshSavedTransactions();
+    void refreshAuditEvents();
+  }, [refreshSavedTransactions, refreshAuditEvents]);
+
+  useEffect(() => {
+    if (attemptedAutoRestoreRef.current || transactionId || savedTransactions.length === 0) return;
+    attemptedAutoRestoreRef.current = true;
+    const rememberedId = window.localStorage.getItem("proofledger.transactionId");
+    if (rememberedId && savedTransactions.some((item) => item.id === rememberedId)) {
+      void restoreTransaction(rememberedId);
+    } else if (rememberedId) {
+      window.localStorage.removeItem("proofledger.transactionId");
+    }
+  }, [savedTransactions, transactionId, restoreTransaction]);
 
   const navigate = (dest: PrimaryDest, subTab: TransactionSubTab = "summary") => {
     setActiveDest(dest);
@@ -93,11 +125,36 @@ function ProofLedgerWorkbench() {
       <TopBar activeView={activeDest} onSelectView={handleSelectView} />
 
       <main className="mx-auto max-w-6xl space-y-5 px-4 py-5 sm:px-6">
+        {savedTransactions.length > 0 && (
+          <section aria-label="Saved transactions" className="flex flex-wrap items-center gap-2 rounded-lg border border-stone-200 bg-white px-3 py-2">
+            <label htmlFor="saved-transaction" className="text-xs font-medium text-slate-700">Transaction history</label>
+            <select
+              id="saved-transaction"
+              value={transactionId ?? ""}
+              onChange={(event) => {
+                if (event.target.value) void restoreTransaction(event.target.value);
+                else resetSession();
+              }}
+              className="min-w-52 rounded-md border border-stone-300 bg-white px-2 py-1.5 text-xs"
+            >
+              <option value="">New transaction</option>
+              {savedTransactions.map((transaction) => (
+                <option key={transaction.id} value={transaction.id}>
+                  {transaction.title} · {new Date(transaction.created_at).toLocaleDateString()}
+                </option>
+              ))}
+            </select>
+            <button type="button" onClick={() => void refreshSavedTransactions()} disabled={isLoadingSavedTransactions} className="rounded border border-stone-300 px-2 py-1.5 text-xs text-slate-700 disabled:opacity-50">
+              {isLoadingSavedTransactions ? "Refreshing..." : "Refresh"}
+            </button>
+            {transactionRestoreError && <p role="alert" className="w-full text-xs text-rose-800">{transactionRestoreError}</p>}
+          </section>
+        )}
         <div
           role="note"
           className="rounded-lg border border-amber-200/80 bg-amber-50/80 px-3.5 py-2 text-[11px] text-amber-950"
         >
-          <strong className="font-semibold">Stateless Session:</strong> {statelessNotice}
+          <strong className="font-semibold">{isStatelessSession ? "Stateless Session:" : "Persistent Workspace:"}</strong> {statelessNotice}
         </div>
 
         {activeDest === "home" && (
@@ -186,8 +243,10 @@ function ProofLedgerWorkbench() {
 
 export default function App() {
   return (
-    <LedgerProvider>
-      <ProofLedgerWorkbench />
-    </LedgerProvider>
+    <AuthWorkspace>
+      <LedgerProvider>
+        <ProofLedgerWorkbench />
+      </LedgerProvider>
+    </AuthWorkspace>
   );
 }

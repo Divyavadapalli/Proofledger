@@ -8,8 +8,26 @@ RUN npm ci
 
 COPY . .
 
-ARG VITE_API_BASE_URL=/api
-ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}
+# Production container builds must supply the backend Cloud Run URL explicitly.
+ARG VITE_API_BASE_URL
+ARG VITE_FIREBASE_API_KEY
+ARG VITE_FIREBASE_AUTH_DOMAIN
+ARG VITE_FIREBASE_PROJECT_ID
+ARG VITE_FIREBASE_APP_ID
+RUN case "$VITE_API_BASE_URL" in \
+      http://*|https://*) ;; \
+      *) echo "ERROR: VITE_API_BASE_URL build-arg must be an explicit http:// or https:// backend URL (got '$VITE_API_BASE_URL')." >&2; exit 1 ;; \
+    esac && \
+    test -n "$VITE_FIREBASE_API_KEY" && \
+    test -n "$VITE_FIREBASE_AUTH_DOMAIN" && \
+    test -n "$VITE_FIREBASE_PROJECT_ID" && \
+    test -n "$VITE_FIREBASE_APP_ID" || \
+    { echo "ERROR: Firebase web configuration build-args are required for production." >&2; exit 1; }
+ENV VITE_API_BASE_URL=${VITE_API_BASE_URL} \
+    VITE_FIREBASE_API_KEY=${VITE_FIREBASE_API_KEY} \
+    VITE_FIREBASE_AUTH_DOMAIN=${VITE_FIREBASE_AUTH_DOMAIN} \
+    VITE_FIREBASE_PROJECT_ID=${VITE_FIREBASE_PROJECT_ID} \
+    VITE_FIREBASE_APP_ID=${VITE_FIREBASE_APP_ID}
 
 RUN npm run build
 

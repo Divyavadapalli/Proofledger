@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException
 
+from app.api.legacy_mode import allow_stateless_workflow
 from app.models.evidence_graph import TransactionEvidenceGraph
 from app.models.matching import MatchingResponse
 from app.services.evidence_graph_service import (
@@ -11,7 +12,11 @@ from app.services.evidence_graph_service import (
     EvidenceGraphError,
 )
 
-router = APIRouter(prefix="/documents", tags=["Evidence Graph"])
+router = APIRouter(
+    prefix="/documents",
+    tags=["Evidence Graph"],
+    dependencies=[Depends(allow_stateless_workflow)],
+)
 
 
 def get_evidence_graph_builder() -> EvidenceGraphBuilder:

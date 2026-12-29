@@ -283,7 +283,10 @@ class GeminiDocumentExtractor:
         """Return an injected client or construct a Google Gen AI client."""
         if self._client is not None:
             return self._client
-        return genai.Client(api_key=api_key)
+        return genai.Client(
+            api_key=api_key,
+            http_options=types.HttpOptions(timeout=self._settings.gemini_timeout_ms),
+        )
 
     def extract_documents_from_pdf(
         self,
